@@ -38,6 +38,23 @@ export async function getSettings(db: DB): Promise<Settings> {
 
 export const saveSettings = (db: DB, s: Settings) => db.put('kv', s, 'settings')
 
+/** Your own memory story for a character, e.g. 好: "a woman 女 with her child 子 is good". */
+export interface Story {
+  text: string
+  at: string
+}
+export type Stories = Record<string, Story>
+
+export const getStories = async (db: DB) => ((await db.get('kv', 'stories')) as Stories | undefined) ?? {}
+
+/** Saves (or with empty text, clears) the story for one character. */
+export async function saveStory(db: DB, char: string, text: string, at = new Date().toISOString()): Promise<Stories> {
+  const stories = await getStories(db)
+  stories[char] = { text: text.trim(), at }
+  await db.put('kv', stories, 'stories')
+  return stories
+}
+
 /** When the settings were last changed by hand (not counting the language switch). Sync keeps the newest. */
 export const getSettingsAt = async (db: DB) => ((await db.get('kv', 'settingsAt')) as string | undefined) ?? '1970-01-01T00:00:00.000Z'
 export const setSettingsAt = (db: DB, at: string) => db.put('kv', at, 'settingsAt')
@@ -96,6 +113,7 @@ export interface Backup {
   reviews: ReviewLog[]
   customWords: (Word & { addedAt: string })[]
   settings: Settings
+  stories?: Stories
 }
 
 export async function exportBackup(db: DB): Promise<Backup> {
@@ -107,6 +125,7 @@ export async function exportBackup(db: DB): Promise<Backup> {
     reviews: await db.getAll('reviews'),
     customWords: await db.getAll('customWords'),
     settings: await getSettings(db),
+    stories: await getStories(db),
   }
 }
 
@@ -123,6 +142,7 @@ export async function importBackup(db: DB, b: Backup): Promise<void> {
     ...b.reviews.map((r) => reviews.put(r)),
     ...b.customWords.map((w) => words.put(w)),
     tx.objectStore('kv').put(b.settings, 'settings'),
+    ...(b.stories ? [tx.objectStore('kv').put(b.stories, 'stories')] : []),
   ])
   await tx.done
 }

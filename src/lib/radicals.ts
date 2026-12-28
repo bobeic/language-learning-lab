@@ -1,0 +1,83 @@
+/**
+ * Friendly names for the radicals you'll meet most in HSK 1-4, with the full
+ * character a squashed form comes from (氵 is 水 water, squeezed to fit on the
+ * left). Others fall back to the dictionary definition.
+ */
+export interface RadicalNote {
+  meaning: string
+  /** The full character this is a squashed form of. */
+  from?: string
+  /** What to look for: where it sits, or what it pictures. */
+  look?: string
+}
+
+export const RADICALS: Record<string, RadicalNote> = {
+  口: { meaning: 'mouth', look: 'a small box: mouths, speaking, eating, and sounds (吃, 喝, 叫, 吗)' },
+  亻: { meaning: 'person', from: '人', look: 'a standing person, on the left (你, 他, 们, 住)' },
+  人: { meaning: 'person', look: 'two legs walking' },
+  木: { meaning: 'tree, wood', look: 'a tree with branches and roots (林 two trees = woods)' },
+  扌: { meaning: 'hand', from: '手', look: 'a hand on the left: things you do with your hands (打, 找, 拿)' },
+  手: { meaning: 'hand' },
+  氵: { meaning: 'water', from: '水', look: 'three drops of water on the left: liquids, rivers, washing (河, 洗, 汤)' },
+  水: { meaning: 'water' },
+  讠: { meaning: 'speech, words', from: '言', look: 'on the left: talking and language (说, 话, 请, 语)' },
+  辶: { meaning: 'walking, movement', look: 'a road running along the bottom: going and coming (这, 进, 远, 送)' },
+  土: { meaning: 'earth, soil', look: 'a plant coming up from the ground (地, 场, 坐)' },
+  心: { meaning: 'heart, feelings', look: 'at the bottom: feelings and thinking (想, 您, 意)' },
+  忄: { meaning: 'heart, feelings', from: '心', look: 'standing heart on the left: emotions (忙, 快, 怕, 情)' },
+  日: { meaning: 'sun, day', look: 'the sun: time and light (明, 时, 早, 晚)' },
+  阝: { meaning: 'place, town (on the right); hill (on the left)', look: 'an ear-shaped hook (都, 那, 院, 附)' },
+  纟: { meaning: 'silk, thread', from: '糸', look: 'twisted thread on the left: tying, linking, cloth (红, 给, 经)' },
+  '⺼': { meaning: 'flesh, body', from: '肉', look: 'looks like 月 moon but means the body (脑, 脚, 胖, 脸)' },
+  月: { meaning: 'moon, month', look: 'the moon; as a part it often means body (⺼) instead' },
+  宀: { meaning: 'roof, house', look: 'a roof on top (家, 安, 字, 室)' },
+  '⺮': { meaning: 'bamboo', from: '竹', look: 'two bamboo shoots on top (笔, 第, 等, 答)' },
+  艹: { meaning: 'grass, plants', from: '艸', look: 'grass on top: plants, flowers, tea, medicine (花, 茶, 草, 药)' },
+  女: { meaning: 'woman', look: 'a kneeling woman: family and female words (妈, 姐, 好)' },
+  刂: { meaning: 'knife', from: '刀', look: 'two strokes on the right: cutting (到, 别, 刻)' },
+  刀: { meaning: 'knife' },
+  贝: { meaning: 'shell, money', look: 'a cowrie shell, once used as money: buying, cost (贵, 买, 费)' },
+  钅: { meaning: 'metal, gold', from: '金', look: 'on the left: metal things and money (钱, 银, 错, 钟)' },
+  广: { meaning: 'building, wide', look: 'a shelter open on one side (店, 床, 应)' },
+  大: { meaning: 'big', look: 'a person with arms spread wide' },
+  又: { meaning: 'right hand; again', look: 'a hand (友, 对, 双)' },
+  厂: { meaning: 'cliff, factory', look: 'an overhanging cliff' },
+  目: { meaning: 'eye', look: 'an eye turned on its side: seeing (看, 眼, 睡)' },
+  巾: { meaning: 'cloth', look: 'a cloth hanging down (帮, 带, 师)' },
+  攵: { meaning: 'hit, action', from: '攴', look: 'a hand with a stick, on the right: doing (教, 放, 数)' },
+  页: { meaning: 'head, page', look: 'a head on a body: things about the head (题, 顾, 颜)' },
+  冫: { meaning: 'ice, cold', look: 'two drops on the left: one fewer than water (冷, 冰, 次)' },
+  禾: { meaning: 'grain', look: 'a stalk of grain bending under its weight (种, 秋, 租)' },
+  力: { meaning: 'strength', look: 'a plough or a flexed arm (动, 办, 加)' },
+  八: { meaning: 'eight; divide', look: 'two strokes parting' },
+  囗: { meaning: 'enclosure', look: 'a big box around something (国, 园, 回, 图)' },
+  儿: { meaning: 'legs, child', look: 'two legs at the bottom' },
+  十: { meaning: 'ten', look: 'a cross' },
+  饣: { meaning: 'food', from: '食', look: 'on the left: eating (饭, 饿, 饱, 馆)' },
+  石: { meaning: 'stone', look: 'a rock under a cliff (碗, 破, 础)' },
+  王: { meaning: 'king; jade', from: '玉', look: 'on the left it usually means jade, precious things (玩, 现, 球)' },
+  子: { meaning: 'child', look: 'a baby with arms out' },
+  走: { meaning: 'walk, run', look: 'a person with moving feet (起, 越, 趣)' },
+  火: { meaning: 'fire', look: 'flames (灯, 烧, 炒)' },
+  灬: { meaning: 'fire', from: '火', look: 'four dots at the bottom: heat, cooking (点, 热, 照)' },
+  足: { meaning: 'foot', look: 'on the left as ⻊: walking, running, kicking (跑, 跳, 路)' },
+  耳: { meaning: 'ear', look: 'an ear: hearing (聊, 联)' },
+  门: { meaning: 'door, gate', look: 'a doorway (问, 间, 闻)' },
+  车: { meaning: 'vehicle', look: 'a cart seen from above (较, 辆, 输)' },
+  田: { meaning: 'field', look: 'a field split into plots (男, 界, 留)' },
+  立: { meaning: 'stand', look: 'a person standing on the ground (站, 位, 竞)' },
+  衤: { meaning: 'clothes', from: '衣', look: 'like 礻 but with an extra dot: clothing (衬, 裤, 被)' },
+  礻: { meaning: 'spirit, ritual', from: '示', look: 'like 衤 without the extra dot: blessings, worship (礼, 祝, 福)' },
+  见: { meaning: 'see', look: 'an eye on legs (觉, 视, 现)' },
+  穴: { meaning: 'cave, hole', look: 'a roof with an opening (空, 穿, 窗)' },
+  米: { meaning: 'rice', look: 'grains of rice scattered (粉, 精, 糖)' },
+  疒: { meaning: 'illness', look: 'a sickbed (病, 疼, 瘦)' },
+  雨: { meaning: 'rain, weather', look: 'drops falling from a cloud (雪, 雷, 需)' },
+  马: { meaning: 'horse' },
+  犭: { meaning: 'animal (dog)', from: '犬', look: 'on the left: animals (猫, 狗, 猪)' },
+  彳: { meaning: 'step, walk', look: 'a person stepping, on the left (行, 很, 得, 往)' },
+  尸: { meaning: 'body; roof', look: 'a body lying down or a shelter (屋, 层, 局)' },
+  户: { meaning: 'door; household' },
+  方: { meaning: 'square; direction' },
+  寸: { meaning: 'inch, hand', look: 'a hand with a dot at the pulse (对, 时, 封)' },
+}

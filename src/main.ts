@@ -4,7 +4,7 @@ import { loadApp, onSync, runSync, type App } from './app'
 import { joinFromLink } from './ui/sync'
 import { h } from './ui/dom'
 import { renderAdd } from './ui/add'
-import { renderGrammar } from './ui/grammar'
+import { renderLearn } from './ui/parts'
 import { renderProgress } from './ui/progress'
 import { renderStudy } from './ui/study'
 import { renderWords } from './ui/words'
@@ -13,10 +13,13 @@ type Tab = 'study' | 'words' | 'grammar' | 'add' | 'progress'
 const TABS: { id: Tab; label: string; icon: string }[] = [
   { id: 'study', label: 'Study', icon: '学' },
   { id: 'words', label: 'Words', icon: '词' },
+  // Dutch: grammar lessons. Chinese: character parts (radicals).
   { id: 'grammar', label: 'Grammar', icon: '¶' },
   { id: 'add', label: 'Add', icon: '＋' },
   { id: 'progress', label: 'Progress', icon: '进' },
 ]
+const tabLabel = (app: App, t: (typeof TABS)[number]) =>
+  t.id === 'grammar' && app.settings.language === 'zh' ? { label: 'Parts', icon: '部' } : t
 
 // New versions install in the background and the page reloads into them.
 // Besides each start, look for one when you come back to the app and every hour,
@@ -42,22 +45,27 @@ main.append(h('p.loading', 'Loading…'))
 let cleanup: () => void = () => {}
 let current: Tab = 'study'
 
+function drawNav(app: App) {
+  nav.replaceChildren(
+    ...TABS.map((t) => {
+      const { label, icon } = tabLabel(app, t)
+      return h('button.tab', { class: t.id === current ? 'on' : '', onclick: () => show(app, t.id) }, h('span.tab-icon', icon), h('span', label))
+    }),
+  )
+}
+
 function show(app: App, tab: Tab) {
   cleanup()
   cleanup = () => {}
   current = tab
   location.hash = tab
-  nav.replaceChildren(
-    ...TABS.map((t) =>
-      h('button.tab', { class: t.id === tab ? 'on' : '', onclick: () => show(app, t.id) }, h('span.tab-icon', t.icon), h('span', t.label)),
-    ),
-  )
+  drawNav(app)
   main.replaceChildren()
   const view = h('section.view')
   main.append(view)
   if (tab === 'study') cleanup = renderStudy(app, view)
   if (tab === 'words') renderWords(app, view)
-  if (tab === 'grammar') renderGrammar(app, view)
+  if (tab === 'grammar') renderLearn(app, view)
   if (tab === 'add') renderAdd(app, view)
   if (tab === 'progress') renderProgress(app, view)
 }
@@ -67,6 +75,7 @@ loadApp()
     const initial = location.hash.slice(1) as Tab
     show(app, TABS.some((t) => t.id === initial) ? initial : 'study')
     startSyncing(app)
+    window.addEventListener('lab:language', () => drawNav(app))
   })
   .catch((err) => main.replaceChildren(h('p.error', `Couldn't start: ${err}`)))
 

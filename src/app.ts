@@ -1,4 +1,5 @@
-import { getDeviceId, getSettings, openLabDB, putCards, saveSettings, setSettingsAt, type DB } from './lib/db'
+import { getDeviceId, getSettings, getStories, openLabDB, putCards, saveSettings, setSettingsAt, type DB, type Stories } from './lib/db'
+import type { CharInfo } from './lib/chars'
 import type { Lesson, Unit } from './lib/data'
 import { getSyncState, supabaseTransport, syncOnce, type SyncResult } from './lib/sync'
 import { SYNC_SERVER } from './config'
@@ -23,6 +24,10 @@ export interface App {
   /** Dutch grammar lessons, in order. */
   lessons: Lesson[]
   cards: Map<string, Card>
+  /** How each Chinese character is built (public/data/chars.json). */
+  chars: Record<string, CharInfo>
+  /** Your memory stories, by character. */
+  stories: Stories
 }
 
 export const dataUrl = (file: string) => `${import.meta.env.BASE_URL}data/${file}`
@@ -57,7 +62,7 @@ const upgradeWord = <T extends Word>(w: T): T => {
 export async function loadApp(): Promise<App> {
   const db = await openLabDB()
   const json = <T>(file: string) => fetch(dataUrl(file)).then((r) => r.json() as Promise<T>)
-  const [settings, deviceId, hsk, nl, grammar, custom, cardList] = await Promise.all([
+  const [settings, deviceId, hsk, nl, grammar, custom, cardList, chars, stories] = await Promise.all([
     getSettings(db),
     getDeviceId(db),
     json<Word[]>('hsk.json'),
@@ -65,6 +70,8 @@ export async function loadApp(): Promise<App> {
     json<{ lessons: Lesson[]; exercises: Word[] }>('nl-grammar.json'),
     db.getAll('customWords'),
     db.getAll('cards'),
+    json<Record<string, CharInfo>>('chars.json'),
+    getStories(db),
   ])
   const app: App = {
     db,
@@ -77,6 +84,8 @@ export async function loadApp(): Promise<App> {
     units: new Map(nl.units.map((u) => [u.level, u.title])),
     lessons: grammar.lessons,
     cards: new Map(cardList.map((c) => [c.id, c])),
+    chars,
+    stories,
   }
   setWords(app, [...hsk, ...nl.words, ...grammar.exercises], custom.map(upgradeWord))
   await reconcile(app)
@@ -167,7 +176,7 @@ export function runSync(app: App): Promise<SyncResult | null> {
       const r = await syncOnce(app.db, app.scheduler, supabaseTransport(SYNC_SERVER!))
       if (r) await applySync(app, r)
       Object.assign(syncStatus, { state: 'ok', message: undefined, at: new Date().toISOString() })
-      const changed = !!r && (r.changedCards.length > 0 || r.wordsChanged || r.settings !== null)
+      const changed = !!r && (r.changedCards.length > 0 || r.wordsChanged || r.settings !== null || r.stories !== null)
       for (const fn of syncWatchers) fn(changed)
       return r
     } catch (err) {
@@ -203,5 +212,6 @@ async function applySync(app: App, r: SyncResult): Promise<void> {
     const custom = (await app.db.getAll('customWords')).map(upgradeWord)
     setWords(app, app.words.filter((x) => !x.custom), custom)
   }
+  if (r.stories) app.stories = r.stories
   if (r.settings || r.wordsChanged) await reconcile(app)
 }

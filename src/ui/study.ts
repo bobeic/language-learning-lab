@@ -16,6 +16,7 @@ import type { Card, Language, ReviewLog, Word } from '../lib/types'
 import { h, pinyinEl, readingsEl } from './dom'
 import { autoSayWord, langSwitch, levelName, muteButton, sayWord } from './lang'
 import { gridSvg, makeWriter } from './strokes'
+import { cardCharsEl } from './chars'
 import { renderToday } from './today'
 
 const GRADE_LABEL: Record<Grade, string> = { 1: 'Again', 2: 'Hard', 3: 'Good', 4: 'Easy' }
@@ -227,7 +228,7 @@ function runSession(app: App, root: HTMLElement, mode: StudyMode, onExit: () => 
       if (l === 'nl') autoSayWord(word)
       showAnswerButton(() => {
         actions.replaceChildren()
-        body.append(h('div.answer', meaning(), tip(), l === 'zh' ? sayBtn() : ''))
+        body.append(h('div.answer', meaning(), tip(), l === 'zh' ? sayBtn() : '', l === 'zh' ? cardCharsEl(app, word.text) : ''))
         if (l === 'zh') autoSayWord(word)
         gradeBar()
       })
@@ -325,6 +326,7 @@ function runSession(app: App, root: HTMLElement, mode: StudyMode, onExit: () => 
           'p.feedback',
           revealed ? 'Shown. Have another go next time.' : mistakes === 0 ? 'Perfect strokes.' : `${mistakes} wrong stroke${mistakes === 1 ? '' : 's'}.`,
         ),
+        cardCharsEl(app, word.text),
       )
       gradeBar(suggested, { mistakes })
       actions.scrollIntoView({ block: 'end', behavior: 'smooth' })

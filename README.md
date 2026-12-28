@@ -8,6 +8,9 @@ each language has its own words, schedule and daily limit.
 - **Reading cards:** see the characters, recall the sound and meaning.
 - **Writing cards:** see the pinyin and meaning, write each character with your finger. Every
   stroke is checked for shape, order and direction, and the app suggests a grade.
+- **Parts tab:** the radicals of your HSK 1-4 words, most common first, with what they mean. Every
+  character shows how it's built: which part gives the meaning, which gives the sound, or that its
+  origin isn't known. Write your own memory story for any character (synced between devices).
 - HSK 3.0 word lists (2025 revision, levels 1–4, 1,950 words) plus your own words.
 
 **Dutch**
@@ -62,6 +65,8 @@ npm run data:nl    # rebuild nl.json + nl-grammar.json from content/ (also runs 
 - Stroke order and quizzes: [Hanzi Writer](https://hanziwriter.org/) (MIT) with
   [hanzi-writer-data](https://github.com/chanind/hanzi-writer-data), from
   [Make Me a Hanzi](https://github.com/skishore/makemeahanzi) (Arphic Public License).
+- Character breakdowns: [Make Me a Hanzi](https://github.com/skishore/makemeahanzi) `dictionary.txt`
+  (LGPL-3.0, from Unihan and CJKlib), built into `public/data/chars.json` by `npm run data:chars`.
 - Dutch deck and grammar lessons: written for this app by Claude. Worth checking unusual phrases with a native speaker.
 - Audio: the device's built-in text-to-speech (zh-CN and nl-NL voices).
 - Scheduling: [ts-fsrs](https://github.com/open-spaced-repetition/ts-fsrs) (MIT).

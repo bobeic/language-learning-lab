@@ -11,7 +11,8 @@
     "data": "tsx scripts/build-data.ts",
     "strokes": "tsx scripts/copy-strokes.ts",
     "prepare-data": "tsx scripts/build-nl.ts && tsx scripts/copy-strokes.ts",
-    "data:nl": "tsx scripts/build-nl.ts"
+    "data:nl": "tsx scripts/build-nl.ts",
+    "data:chars": "tsx scripts/build-chars.ts"
   },
   "dependencies": {
     "hanzi-writer": "^3.7.3",

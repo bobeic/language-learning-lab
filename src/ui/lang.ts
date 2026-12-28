@@ -46,6 +46,8 @@ export function langSwitch(app: App, onChange: () => void): HTMLElement {
           onclick: async () => {
             if (l.id === app.settings.language) return
             await updateSettings(app, { ...app.settings, language: l.id })
+            // Tab labels depend on the language (Grammar / Parts).
+            window.dispatchEvent(new Event('lab:language'))
             onChange()
           },
         },

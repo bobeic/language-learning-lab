@@ -4,6 +4,7 @@ import { plainPinyin } from '../lib/pinyin'
 import { formatInterval } from '../lib/srs'
 import { langOf, PRODUCE_KIND, type Card, type Word } from '../lib/types'
 import { h, pinyinEl, readingsEl } from './dom'
+import { wordCharsEl } from './chars'
 import { langSwitch, levelName, sayWord } from './lang'
 import { gridSvg, makeWriter } from './strokes'
 
@@ -108,6 +109,8 @@ export function openWord(app: App, w: Word, onChange: () => void): void {
     w.tip ? h('p.tip', '💡 ', w.tip) : '',
     h('p.meta', levelName(app, l, w.level), l === 'zh' ? ' · tap a character to see its strokes' : ''),
     l === 'zh' ? strokes : '',
+    l === 'zh' ? h('h3.bd-title', 'How it’s built') : '',
+    l === 'zh' ? wordCharsEl(app, w.text) : '',
     h('label.switch', toggle, l === 'zh' ? ' Practise writing this word' : ' Practise saying this'),
     h('button.primary.wide', { onclick: () => dialog.close() }, 'Done'),
   )
