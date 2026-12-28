@@ -1,6 +1,6 @@
 import 'fake-indexeddb/auto'
 import { describe, expect, it, vi } from 'vitest'
-import { getSettings, openLabDB, putCards, saveAnswer, saveSettings, setSettingsAt, undoAnswer, type DB, type Undone } from '../src/lib/db'
+import { getSettings, getStories, openLabDB, putCards, saveAnswer, saveSettings, saveStory, setSettingsAt, undoAnswer, type DB, type Undone } from '../src/lib/db'
 import { answer, makeScheduler, type Grade } from '../src/lib/srs'
 import {
   newSyncCode,
@@ -187,6 +187,21 @@ describe('syncOnce', () => {
     expect(r!.wordsChanged).toBe(true)
     expect(await laptop.get('customWords', '猫')).toBeTruthy()
     expect(await laptop.get('cards', '三:write')).toMatchObject({ enabled: false, manual: true })
+  })
+
+  it('copies character stories, newest wins', async () => {
+    const server = fakeServer()
+    const phone = await fresh()
+    const laptop = await fresh()
+    for (const db of [phone, laptop]) await startSync(db, CODE)
+    await saveStory(phone, '好', 'a woman with her child', '2026-12-28T10:00:00.000Z')
+    await saveStory(laptop, '好', 'older story', '2026-12-27T10:00:00.000Z')
+    await saveStory(laptop, '明', 'sun and moon', '2026-12-27T10:00:00.000Z')
+    await syncOnce(phone, scheduler, server)
+    const r = await syncOnce(laptop, scheduler, server)
+    expect(r!.stories!['好'].text).toBe('a woman with her child')
+    await syncOnce(phone, scheduler, server)
+    expect((await getStories(phone))['明'].text).toBe('sun and moon')
   })
 
   it('uploads and downloads big histories in pages', async () => {

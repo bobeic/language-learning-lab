@@ -232,3 +232,42 @@ h2[id^='sec-'] { scroll-margin-top: 16px; }
 .mute.off { background: var(--ink); color: var(--bg); border-color: var(--ink); }
 .head-right { display: flex; align-items: center; gap: 8px; }
 .session-head .mute { margin-left: 0; padding: 4px 8px; font-size: 0.8rem; }
+
+/* Character parts (Parts tab, word sheet, back of Chinese cards) */
+.bd-title { margin: 14px 0 4px; font-size: 1rem; }
+.word-chars { display: grid; gap: 10px; }
+.char-bd { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; background: var(--card); text-align: left; }
+.bd-head { display: flex; align-items: center; gap: 12px; }
+.bd-char { font-size: 2.4rem; line-height: 1; }
+.bd-info { display: flex; flex-direction: column; }
+.bd-info .pinyin { font-size: 1.05rem; }
+.bd-kind { margin: 6px 0; font-size: 0.9rem; }
+.parts { display: grid; gap: 4px; margin: 6px 0; }
+.part { display: flex; align-items: baseline; gap: 8px; font-size: 0.92rem; }
+.part-char { font-size: 1.4rem; min-width: 1.6em; text-align: center; }
+.role { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.04em; border-radius: 6px; padding: 1px 6px; white-space: nowrap; }
+.role-meaning { background: #e6f0e4; color: #2f6b2a; }
+.role-sound { background: #e4ecf7; color: #2a4f86; }
+.role-part { background: #eee9e2; color: var(--muted); }
+.bd-hint { font-size: 0.9rem; margin: 6px 0; }
+.story-label { display: block; font-size: 0.85rem; margin-top: 8px; }
+.story { width: 100%; box-sizing: border-box; font: inherit; font-size: 0.95rem; border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; resize: vertical; background: var(--bg); color: var(--ink); }
+.card-chars { width: 100%; margin-top: 8px; text-align: left; }
+.card-chars > summary { list-style: none; cursor: pointer; color: var(--muted); font-size: 0.9rem; }
+.card-chars > summary::-webkit-details-marker { display: none; }
+.card-chars > summary::after { content: 'Tap for the full breakdown'; display: block; font-size: 0.75rem; color: var(--accent); }
+.card-chars[open] > summary::after { content: 'Hide'; }
+.cc-story { color: var(--ink); font-size: 0.9rem; }
+.card-chars .word-chars { margin-top: 8px; }
+.parts-intro ul { padding-left: 18px; margin: 6px 0; }
+.parts-intro li { margin: 4px 0; }
+.row-radical { display: flex; align-items: center; gap: 12px; padding: 10px 4px; border-bottom: 1px solid var(--line); cursor: pointer; }
+.rad { font-size: 1.8rem; min-width: 1.4em; text-align: center; }
+.rad.big { font-size: 3.4rem; }
+.rad-head { display: flex; align-items: center; gap: 14px; }
+.rad-head h1 { margin: 0; }
+.char-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 8px; }
+.char-tile { display: flex; flex-direction: column; align-items: center; padding: 8px 4px; position: relative; }
+.ct-char { font-size: 1.8rem; }
+.ct-py { font-size: 0.75rem; color: var(--muted); }
+.ct-story { position: absolute; top: 2px; right: 4px; font-size: 0.7rem; }

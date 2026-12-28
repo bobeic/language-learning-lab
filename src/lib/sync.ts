@@ -1,4 +1,4 @@
-import { getSettings, getSettingsAt, saveSettings, setSettingsAt, type DB, type Undone } from './db'
+import { getSettings, getSettingsAt, getStories, saveSettings, setSettingsAt, type DB, type Stories, type Undone } from './db'
 import type { Scheduler } from './srs'
 import type { Card, ReviewLog, Settings, Word } from './types'
 
@@ -42,7 +42,7 @@ export interface RemoteReview {
   undone: boolean
 }
 
-export type StateKind = 'settings' | 'word' | 'toggle'
+export type StateKind = 'settings' | 'word' | 'toggle' | 'story'
 export interface StateRow {
   kind: StateKind
   key: string
@@ -145,6 +145,8 @@ export interface SyncResult {
   /** New settings from another device, if they were newer than ours. */
   settings: Settings | null
   wordsChanged: boolean
+  /** Your character stories after the sync, if any arrived from another device. */
+  stories: Stories | null
 }
 
 type CustomWord = Word & { addedAt: string }
@@ -156,7 +158,7 @@ type CustomWord = Word & { addedAt: string }
 export async function syncOnce(db: DB, scheduler: Scheduler, transport: Transport, now = new Date()): Promise<SyncResult | null> {
   const state = await getSyncState(db)
   if (!state) return null
-  const result: SyncResult = { pushed: 0, pulled: 0, changedCards: [], settings: null, wordsChanged: false }
+  const result: SyncResult = { pushed: 0, pulled: 0, changedCards: [], settings: null, wordsChanged: false, stories: null }
 
   // 1. Upload. Everything the first time; afterwards answers since the last upload
   //    (with an hour's overlap; the server ignores ones it already has).
@@ -170,7 +172,9 @@ export async function syncOnce(db: DB, scheduler: Scheduler, transport: Transpor
   const { language: _l, ...shared } = localSettings
   const words = (await db.getAll('customWords')) as CustomWord[]
   const cards = await db.getAll('cards')
+  const stories = await getStories(db)
   const stateRows: StateRow[] = [
+    ...Object.entries(stories).map(([ch, st]): StateRow => ({ kind: 'story', key: ch, value: st.text, at: st.at })),
     { kind: 'settings', key: 'settings', value: shared, at: settingsAt },
     ...words.map((w): StateRow => ({ kind: 'word', key: w.id, value: w, at: w.addedAt })),
     ...cards
@@ -221,6 +225,11 @@ export async function syncOnce(db: DB, scheduler: Scheduler, transport: Transpor
     } else if (row.kind === 'word' && !words.some((w) => w.id === row.key)) {
       await db.put('customWords', row.value as CustomWord)
       result.wordsChanged = true
+    } else if (row.kind === 'story') {
+      if (!stories[row.key] || stories[row.key].at < row.at) {
+        stories[row.key] = { text: String(row.value), at: row.at }
+        result.stories = stories
+      }
     } else if (row.kind === 'toggle') {
       const c = cardMap.get(row.key) ?? skeleton(row.key)
       if (!c.manual || (c.manualAt ?? '') < row.at) {
@@ -229,6 +238,8 @@ export async function syncOnce(db: DB, scheduler: Scheduler, transport: Transpor
       }
     }
   }
+
+  if (result.stories) await db.put('kv', stories, 'stories')
 
   // 4. Rebuild the schedule of every card that got answers from elsewhere.
   for (const id of changed) {

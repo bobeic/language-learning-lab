@@ -3,6 +3,7 @@ import { speak } from '../lib/audio'
 import type { Lesson } from '../lib/data'
 import { h } from './dom'
 import { langSwitch } from './lang'
+import { renderLearn } from './parts'
 
 /** Turns "**ik ben**, jij bent" into text with the bold parts in <b>. */
 export function richText(text: string): Node[] {
@@ -23,8 +24,8 @@ function lessonCounts(app: App, n: number) {
 }
 
 /** Grammar tab: a list of short lessons; each one feeds practice cards into Study. */
-export function renderGrammar(app: App, root: HTMLElement): void {
-  const head = langSwitch(app, () => renderGrammar(app, root))
+export function renderGrammar(app: App, root: HTMLElement, _relang?: () => void): void {
+  const head = langSwitch(app, () => renderLearn(app, root))
   if (lang(app) !== 'nl') {
     root.replaceChildren(head, h('h1', 'Grammar'), h('p.meta', 'Grammar lessons are for Dutch so far. Switch to Dutch above.'))
     return
